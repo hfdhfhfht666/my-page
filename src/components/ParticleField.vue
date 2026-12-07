@@ -4,7 +4,7 @@ import { useInView } from '../composables/useInView.js'
 
 // 粒子引力场：每个粒子都受鼠标的引力（或斥力），并带一点阻尼，
 // 所以聚拢之后会散开、散开之后又会回来 —— 这是最简单的「物理模拟」。
-const count = ref(140)
+const count = ref(200)
 const mode = ref('attract')
 const wrap = ref(null)
 const canvas = ref(null)
@@ -115,10 +115,12 @@ function draw() {
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i]
     const sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
-    ctx.strokeStyle = p.warm ? 'rgba(255,106,61,0.75)' : 'rgba(200,255,77,0.75)'
-    ctx.lineWidth = 1.4
+    // 拖尾长度和线宽都要够：1.4px 宽、3 倍速度长的短线在 648×399 的画布上
+    // 合计只占 0.24% 的像素，肉眼几乎是空的 —— 加长拖尾并把线宽提到 2.2。
+    ctx.strokeStyle = p.warm ? 'rgba(255,106,61,0.85)' : 'rgba(200,255,77,0.85)'
+    ctx.lineWidth = 2.2
     ctx.beginPath()
-    ctx.moveTo(p.x - p.vx * 3.2, p.y - p.vy * 3.2)
+    ctx.moveTo(p.x - p.vx * 7, p.y - p.vy * 7)
     ctx.lineTo(p.x, p.y)
     ctx.stroke()
     if (sp > 2.2) {
