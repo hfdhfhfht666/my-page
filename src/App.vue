@@ -1,29 +1,50 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import HeroField from './components/HeroField.vue'
+import WorkPreview from './components/WorkPreview.vue'
+import Prism from './components/Prism.vue'
+import ParticleField from './components/ParticleField.vue'
 import ColorLab from './components/ColorLab.vue'
 import EasingLab from './components/EasingLab.vue'
 import SolidLab from './components/SolidLab.vue'
 import WaveLab from './components/WaveLab.vue'
-import CurriculumGrid from './components/CurriculumGrid.vue'
-import SectionHead from './components/SectionHead.vue'
+import { works } from './data/works.js'
 import { useReveal } from './composables/useReveal.js'
 
-// 整页骨架：导航 + 四个实验室 + 课程地图 + 页脚。
-// 每个 section 只管自己那一块，App 负责把它们按顺序拼起来 —— 这就是「组件化」。
+// 页面骨架：导航 + 标题区 + 作品卡片网格 + 详情演示区 + 关于 + 页脚。
+// 卡片负责「看见有什么」，详情区负责「上手玩」，两者读同一份 works 数据。
 const root = ref(null)
+const stage = ref(null)
 const progress = ref(0)
 const glow = ref(null)
+const active = ref('prism')
 useReveal(root)
 
-const stats = [
-  { value: '4', unit: '个', label: '可交互实验室' },
-  { value: '0', unit: '张', label: '外部图片素材' },
-  { value: '60', unit: 'fps', label: 'Canvas 动画帧率' },
-  { value: '100', unit: '%', label: '纯静态产物' },
-]
+const registry = {
+  prism: Prism,
+  particles: ParticleField,
+  color: ColorLab,
+  easing: EasingLab,
+  solid: SolidLab,
+  wave: WaveLab,
+}
+
+const current = computed(() => works.find((w) => w.id === active.value))
+const currentComponent = computed(() => registry[active.value])
+const currentIndex = computed(() => works.findIndex((w) => w.id === active.value) + 1)
 
 const stack = ['Vue 3', 'Vite', 'Canvas 2D', 'SVG', 'GitHub Pages', 'GitHub Actions']
+
+function open(id) {
+  active.value = id
+  if (stage.value) stage.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function step(delta) {
+  const i = works.findIndex((w) => w.id === active.value)
+  const next = (i + delta + works.length) % works.length
+  active.value = works[next].id
+}
 
 function onScroll() {
   const max = document.documentElement.scrollHeight - window.innerHeight
@@ -58,95 +79,116 @@ onBeforeUnmount(() => {
         <span class="brand-text">DMT<b>LAB</b></span>
       </a>
       <nav class="nav-links">
-        <a href="#color">色彩</a>
-        <a href="#motion">动效</a>
-        <a href="#solid">三维</a>
-        <a href="#sound">声音</a>
-        <a href="#curriculum">课程</a>
+        <a href="#works">作品</a>
+        <a href="#stage">演示</a>
+        <a href="#about">关于</a>
       </nav>
-      <span class="nav-status"><i></i>静态构建</span>
+      <span class="nav-status"><i></i>{{ works.length }} 个作品</span>
     </header>
 
     <section id="top" class="hero">
       <HeroField />
       <div class="hero-inner">
-        <p class="eyebrow">DIGITAL MEDIA TECHNOLOGY · 交互视觉实验室</p>
+        <p class="eyebrow">DIGITAL MEDIA TECHNOLOGY · 交互实验收藏</p>
         <h1>把<em>光</em>、色彩、<br />帧与声音写进浏览器</h1>
         <p class="lead">
-          数字媒体技术学的是「用计算的方式做视觉和声音」。这个页面把其中四个最核心的概念
-          —— 色彩空间、缓动曲线、三维投影、谐波叠加 —— 做成了可以动手拖的东西。
+          六个可以直接上手的交互实验：光学、粒子、色彩、动效、三维、音频。
+          全部用 Canvas 和 SVG 实时绘制，没有一张图片。
         </p>
         <div class="cta">
-          <a class="btn primary" href="#color">开始动手</a>
-          <a class="btn" href="#curriculum">专业学什么</a>
+          <a class="btn primary" href="#works">浏览作品</a>
+          <a class="btn" href="#stage">直接玩</a>
         </div>
-        <dl class="stats">
-          <div v-for="s in stats" :key="s.label">
-            <dt>{{ s.label }}</dt>
-            <dd>{{ s.value }}<small>{{ s.unit }}</small></dd>
-          </div>
-        </dl>
       </div>
     </section>
 
-    <main>
-      <section id="color" class="section">
-        <SectionHead
-          index="01 / COLOR"
-          zh="色彩实验室"
-          en="Color Space"
-          desc="屏幕上的颜色不是一个值，而是一组坐标。拖动三个滑块，看同一个颜色在 HEX、RGB、HSL、OKLCH、CMYK 五种坐标系里分别长什么样。"
-        />
-        <ColorLab />
-      </section>
+    <section id="works" class="section">
+      <header class="section-head" data-reveal>
+        <span class="idx">WORKS</span>
+        <h2>六个交互实验</h2>
+        <p>点任意一张卡片，下方会换成它的完整演示。</p>
+      </header>
 
-      <section id="motion" class="section">
-        <SectionHead
-          index="02 / MOTION"
-          zh="动效实验室"
-          en="Easing Curve"
-          desc="动画的「手感」几乎全由缓动曲线决定。调四个控制点，曲线和方块的运动同时改变 —— 曲线越陡，那一段就越快。"
-        />
-        <EasingLab />
-      </section>
+      <div class="grid">
+        <button
+          v-for="w in works"
+          :key="w.id"
+          type="button"
+          class="card"
+          :class="{ on: active === w.id }"
+          data-reveal
+          @click="open(w.id)"
+        >
+          <WorkPreview :kind="w.id" />
+          <div class="card-body">
+            <div class="card-title">
+              <h3>{{ w.title }}</h3>
+              <span>{{ w.en }}</span>
+            </div>
+            <p class="card-desc">{{ w.desc }}</p>
+            <ul class="card-tags">
+              <li v-for="t in w.tags" :key="t">{{ t }}</li>
+            </ul>
+          </div>
+        </button>
+      </div>
+    </section>
 
-      <section id="solid" class="section">
-        <SectionHead
-          index="03 / 3D"
-          zh="三维实验室"
-          en="Projection"
-          desc="浏览器本来是平的，把三维画到平面上靠的是投影。这里手写了一遍完整流程：旋转、透视、深度排序、绘制，没有用任何 3D 库。"
-        />
-        <SolidLab />
-      </section>
+    <section id="stage" ref="stage" class="section stage">
+      <header class="stage-head">
+        <div class="stage-title">
+          <span class="idx">0{{ currentIndex }} / {{ current.en }}</span>
+          <h2>{{ current.title }}</h2>
+        </div>
+        <p class="stage-desc">{{ current.desc }}</p>
+        <p class="stage-hint">{{ current.hint }}</p>
+      </header>
 
-      <section id="sound" class="section">
-        <SectionHead
-          index="04 / SOUND"
-          zh="声音实验室"
-          en="Harmonics"
-          desc="任何周期波形都能拆成若干正弦波。拖动下面八根柱子改变每个谐波的幅度，上方波形会实时重新合成 —— 这就是音色的数学定义。"
-        />
-        <WaveLab />
-      </section>
+      <component :is="currentComponent" :key="active" />
 
-      <section id="curriculum" class="section">
-        <SectionHead
-          index="05 / MAP"
-          zh="专业地图"
-          en="Curriculum"
-          desc="数字媒体技术横跨计算机图形学、设计与影视后期。下面六块内容基本覆盖了这个专业的主干，也是上面四个实验室分别对应的方向。"
-        />
-        <CurriculumGrid />
-      </section>
-    </main>
+      <div class="stage-nav">
+        <button type="button" @click="step(-1)">上一个</button>
+        <span>0{{ currentIndex }} / 0{{ works.length }}</span>
+        <button type="button" @click="step(1)">下一个</button>
+      </div>
+    </section>
+
+    <section id="about" class="section about">
+      <header class="section-head" data-reveal>
+        <span class="idx">ABOUT</span>
+        <h2>关于这个页面</h2>
+      </header>
+      <div class="about-grid">
+        <div data-reveal>
+          <h3>全是算出来的</h3>
+          <p>
+            页面里没有图片、字体和第三方脚本。棱镜按斯涅尔定律算折射，线框按矩阵算投影，
+            波形按傅里叶级数合成 —— 你看到的每个像素都是代码算出来的结果。
+          </p>
+        </div>
+        <div data-reveal>
+          <h3>只在看得见时运行</h3>
+          <p>
+            每个 Canvas 都用 IntersectionObserver 盯着，滚出屏幕就停掉动画循环。
+            所以六个作品同时存在也不会让风扇转起来。
+          </p>
+        </div>
+        <div data-reveal>
+          <h3>一次构建，自动发布</h3>
+          <p>
+            源码用 Vite 打包成静态文件，推到 GitHub 后由 Actions 自动构建并发布到 Pages，
+            线上跑的就是 dist 里的那几份文件。
+          </p>
+        </div>
+      </div>
+    </section>
 
     <footer class="foot">
       <div class="foot-inner">
         <div class="foot-brand">
           <span class="brand-mark"></span>
           <div>
-            <p class="foot-title">DMT LAB · 数字媒体技术交互视觉实验室</p>
+            <p class="foot-title">DMT LAB · 数字媒体技术交互实验收藏</p>
             <p class="foot-sub">一个纯静态页面：没有后端、没有数据库，也没有任何外部图片和字体。</p>
           </div>
         </div>

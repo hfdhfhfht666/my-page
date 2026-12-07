@@ -209,10 +209,6 @@ function clearAll() {
         </button>
       </div>
 
-      <p class="note">
-        只留第 1 根就是正弦波；加上奇次谐波会越来越接近方波；锯齿波需要所有谐波按 1/n 递减。
-        这就是「音色」在数学上的样子。直接拖动左侧画布下方的柱子，可以自己调配比。
-      </p>
 
       <div class="fields">
         <label class="field">
