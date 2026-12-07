@@ -19,7 +19,7 @@ const cycles = ref(3)
 const gain = ref(0.9)
 const wrap = ref(null)
 const canvas = ref(null)
-const visible = useInView(wrap, 0.05, 400)
+const visible = useInView(wrap, 0.05, true)
 
 let raf = 0
 let ctx = null

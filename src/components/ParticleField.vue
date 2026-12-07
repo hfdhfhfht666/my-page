@@ -8,7 +8,7 @@ const count = ref(140)
 const mode = ref('attract')
 const wrap = ref(null)
 const canvas = ref(null)
-const visible = useInView(wrap, 0.05, 400)
+const visible = useInView(wrap, 0.05, true)
 
 let raf = 0
 let ctx = null

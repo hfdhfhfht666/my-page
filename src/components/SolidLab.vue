@@ -104,7 +104,7 @@ const filled = ref(true)
 const autoSpin = ref(true)
 const wrap = ref(null)
 const canvas = ref(null)
-const visible = useInView(wrap, 0.05, 400)
+const visible = useInView(wrap, 0.05, true)
 
 const shape = computed(() => SHAPES[shapeId.value])
 const stats = computed(() => ({

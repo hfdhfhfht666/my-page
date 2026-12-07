@@ -11,7 +11,7 @@ const dispersion = ref(0.03)
 
 const wrap = ref(null)
 const canvas = ref(null)
-const visible = useInView(wrap, 0.05, 400)
+const visible = useInView(wrap, 0.05, true)
 
 const WAVES = [
   { nm: 660, color: '#ff3b3b' },

@@ -11,7 +11,7 @@ const active = ref('easeOut')
 const stage = ref(null)
 const rail = ref(null)
 const ball = ref(null)
-const visible = useInView(stage, 0.05, 400)
+const visible = useInView(stage, 0.05, true)
 const copied = ref(false)
 
 // 方块的位置由我们自己的 cubicBezier 函数逐帧算出来，
