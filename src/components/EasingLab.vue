@@ -37,9 +37,12 @@ function loop() {
   raf = requestAnimationFrame(tick)
 }
 
-// 先自己跑起来：挂载后立刻动起来，避免等 IntersectionObserver 回调期间方块不动。
-// 之后由 watch(visible) 决定继续还是停。
-onMounted(loop)
+// 同步跑第一帧：方块在挂载完成的同一刻就位，不等下一次动画帧。
+// tick 末尾会自己预约下一帧，循环随之启动；先 cancel 掉 setup 阶段可能预约的那一帧。
+onMounted(() => {
+  cancelAnimationFrame(raf)
+  tick(performance.now())
+})
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 // 动画循环只由「是否在视口内」驱动：滚出屏幕就 cancel，省电。

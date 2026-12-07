@@ -170,9 +170,12 @@ onMounted(() => {
   el.addEventListener('pointermove', onMove)
   el.addEventListener('pointerleave', onLeave)
   el.addEventListener('pointerdown', onDown)
-  // 先自己跑起来：挂载后立刻画第一帧，避免等 IntersectionObserver 回调期间画布空白
-  // （配合平滑滚动会空 1 秒以上）。之后由 watch(visible) 决定继续还是停。
-  loop()
+  // 同步画出第一帧：画布在挂载完成的同一刻就有内容，不等下一次动画帧，
+  // 所以从点击卡片到出现画面之间没有任何空白期。
+  // draw() 末尾会自己预约下一帧，循环随之启动；先 cancel 掉 setup 阶段可能预约的那一帧，
+  // 避免出现两个并行的循环。
+  cancelAnimationFrame(raf)
+  draw()
 })
 
 onBeforeUnmount(() => {
