@@ -252,6 +252,9 @@ onMounted(() => {
   ctx = canvas.value.getContext('2d')
   resize()
   window.addEventListener('resize', resize)
+  // 先自己跑起来：挂载后立刻画第一帧，避免等 IntersectionObserver 回调期间画布空白
+  // （配合平滑滚动会空 1 秒以上）。之后由 watch(visible) 决定继续还是停。
+  loop()
 })
 
 onBeforeUnmount(() => {

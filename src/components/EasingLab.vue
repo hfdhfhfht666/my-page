@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { cubicBezier, EASINGS, bezierCss } from '../utils/easing.js'
 import { useInView } from '../composables/useInView.js'
 
@@ -11,7 +11,7 @@ const active = ref('easeOut')
 const stage = ref(null)
 const rail = ref(null)
 const ball = ref(null)
-const visible = useInView(stage, 0.05)
+const visible = useInView(stage, 0.05, 400)
 const copied = ref(false)
 
 // 方块的位置由我们自己的 cubicBezier 函数逐帧算出来，
@@ -37,6 +37,9 @@ function loop() {
   raf = requestAnimationFrame(tick)
 }
 
+// 先自己跑起来：挂载后立刻动起来，避免等 IntersectionObserver 回调期间方块不动。
+// 之后由 watch(visible) 决定继续还是停。
+onMounted(loop)
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 
 // 动画循环只由「是否在视口内」驱动：滚出屏幕就 cancel，省电。

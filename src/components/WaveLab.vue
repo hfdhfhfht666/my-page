@@ -19,7 +19,7 @@ const cycles = ref(3)
 const gain = ref(0.9)
 const wrap = ref(null)
 const canvas = ref(null)
-const visible = useInView(wrap, 0.05)
+const visible = useInView(wrap, 0.05, 400)
 
 let raf = 0
 let ctx = null
@@ -171,6 +171,9 @@ onMounted(() => {
   el.addEventListener('pointermove', onMove)
   el.addEventListener('pointerup', onUp)
   el.addEventListener('pointercancel', onUp)
+  // 先自己跑起来：挂载后立刻画第一帧，避免等 IntersectionObserver 回调期间画布空白
+  // （配合平滑滚动会空 1 秒以上）。之后由 watch(visible) 决定继续还是停。
+  loop()
 })
 
 onBeforeUnmount(() => {
