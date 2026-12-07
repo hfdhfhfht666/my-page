@@ -292,6 +292,9 @@ const trackLight = computed(
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
+  /* 浏览器 UA 样式给 range 默认加了 margin: 2px。
+     不清掉的话 width: 100% 会比容器宽出 4px，滑块右侧溢出面板。 */
+  margin: 0;
   width: 100%;
   height: 10px;
   border-radius: 999px;

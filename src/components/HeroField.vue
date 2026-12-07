@@ -122,7 +122,6 @@ onMounted(() => {
   window.addEventListener('resize', resize)
   el.addEventListener('pointermove', onMove)
   el.addEventListener('pointerleave', onLeave)
-  loop()
 })
 
 onBeforeUnmount(() => {
@@ -130,11 +129,17 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', resize)
 })
 
-// 滚出视口就停掉动画循环，省电
-watch(visible, (v) => {
-  if (v) loop()
-  else cancelAnimationFrame(raf)
-})
+// 动画循环只由「是否在视口内」驱动：滚出屏幕就 cancel，省电。
+// immediate 必须加：useInView 的初始值是 null（还没测过），
+// 只有让第一次观察结果也触发一次，屏幕外的元素才不会从一开始就空跑。
+watch(
+  visible,
+  (v) => {
+    if (v) loop()
+    else cancelAnimationFrame(raf)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

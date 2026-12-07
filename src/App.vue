@@ -110,14 +110,21 @@ onBeforeUnmount(() => {
       </header>
 
       <div class="grid">
-        <button
+        <!-- 卡片故意用 div[role=button] 而不是 button：
+             button 的内容模型只允许短语内容，里面放 div/h3/p/ul 是无效 HTML。
+             role=button + tabindex=0 + 键盘事件可以补回 button 的可访问性。 -->
+        <div
           v-for="w in works"
           :key="w.id"
-          type="button"
           class="card"
           :class="{ on: active === w.id }"
+          role="button"
+          tabindex="0"
+          :aria-pressed="active === w.id"
           data-reveal
           @click="open(w.id)"
+          @keydown.enter.prevent="open(w.id)"
+          @keydown.space.prevent="open(w.id)"
         >
           <WorkPreview :kind="w.id" />
           <div class="card-body">
@@ -130,7 +137,7 @@ onBeforeUnmount(() => {
               <li v-for="t in w.tags" :key="t">{{ t }}</li>
             </ul>
           </div>
-        </button>
+        </div>
       </div>
     </section>
 

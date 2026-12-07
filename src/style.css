@@ -278,47 +278,7 @@ button {
   border-color: #d8ff7a;
 }
 
-.stats {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 760px;
-}
-
-.stats div {
-  border-top: 1px solid var(--line-strong);
-  padding-top: 14px;
-}
-
-.stats dt {
-  font-size: 12.5px;
-  color: var(--text-mute);
-  margin-bottom: 6px;
-}
-
-.stats dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 30px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.1;
-}
-
-.stats small {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-dim);
-  margin-left: 4px;
-}
-
 /* ---------- 内容区 ---------- */
-main {
-  position: relative;
-  z-index: 2;
-}
-
 .section {
   max-width: var(--maxw);
   margin: 0 auto;
@@ -400,10 +360,6 @@ main {
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .section {
     padding-top: 72px;
     padding-bottom: 72px;
@@ -462,12 +418,16 @@ main {
   gap: 16px;
 }
 
+/* 卡片是 div[role=button]：button 的 UA 样式（line-height: normal、不可选中文字）
+   换成 div 后要自己补回来，否则卡片高度和点击手感都会变。 */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   text-align: left;
+  line-height: normal;
+  user-select: none;
   padding: 14px 14px 16px;
   border-radius: var(--radius);
   border: 1px solid var(--line);

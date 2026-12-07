@@ -204,7 +204,6 @@ onMounted(() => {
   el.addEventListener('pointermove', onMove)
   el.addEventListener('pointerup', onUp)
   el.addEventListener('pointercancel', onUp)
-  loop()
 })
 
 onBeforeUnmount(() => {
@@ -212,10 +211,17 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', resize)
 })
 
-watch(visible, (v) => {
-  if (v) loop()
-  else cancelAnimationFrame(raf)
-})
+// 动画循环只由「是否在视口内」驱动：滚出屏幕就 cancel，省电。
+// immediate 必须加：useInView 的初始值是 null（还没测过），
+// 只有让第一次观察结果也触发一次，屏幕外的元素才不会从一开始就空跑。
+watch(
+  visible,
+  (v) => {
+    if (v) loop()
+    else cancelAnimationFrame(raf)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -323,6 +329,9 @@ canvas {
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
+  /* 浏览器 UA 样式给 range 默认加了 margin: 2px。
+     不清掉的话 width: 100% 会比容器宽出 4px，滑块右侧溢出面板。 */
+  margin: 0;
   width: 100%;
   height: 6px;
   border-radius: 999px;
